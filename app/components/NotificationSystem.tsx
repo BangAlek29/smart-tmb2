@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 export interface Notification {
   id: string;
@@ -18,21 +18,41 @@ const NotificationSystem: React.FC<NotificationSystemProps> = ({
   notifications, 
   onRemoveNotification 
 }) => {
+  const timeoutsRef = useRef<Record<string, NodeJS.Timeout>>({});
+
   useEffect(() => {
-    const timeouts: NodeJS.Timeout[] = [];
-    
     notifications.forEach(notification => {
-      const timeout = setTimeout(() => {
-        onRemoveNotification(notification.id);
-      }, 5000); // Remove after 5 seconds
-      
-      timeouts.push(timeout);
+      if (!timeoutsRef.current[notification.id]) {
+        // set default timeout
+        const timeout = setTimeout(() => {
+          onRemoveNotification(notification.id);
+          delete timeoutsRef.current[notification.id];
+        }, 5000);
+        timeoutsRef.current[notification.id] = timeout;
+      }
     });
 
     return () => {
-      timeouts.forEach(timeout => clearTimeout(timeout));
+      Object.values(timeoutsRef.current).forEach(clearTimeout);
     };
   }, [notifications, onRemoveNotification]);
+
+  const handleMouseEnter = (id: string) => {
+    if (timeoutsRef.current[id]) {
+      clearTimeout(timeoutsRef.current[id]);
+      delete timeoutsRef.current[id];
+    }
+  };
+
+  const handleMouseLeave = (id: string) => {
+    if (!timeoutsRef.current[id]) {
+      const timeout = setTimeout(() => {
+        onRemoveNotification(id);
+        delete timeoutsRef.current[id];
+      }, 3000); 
+      timeoutsRef.current[id] = timeout;
+    }
+  };
 
   const getNotificationStyle = (type: Notification['type']) => {
     switch (type) {
@@ -67,7 +87,9 @@ const NotificationSystem: React.FC<NotificationSystemProps> = ({
       {notifications.map((notification) => (
         <div
           key={notification.id}
-          className={`${getNotificationStyle(notification.type)} text-white p-4 rounded-lg shadow-lg border-l-4 animate-fade-in`}
+          onMouseEnter={() => handleMouseEnter(notification.id)}
+          onMouseLeave={() => handleMouseLeave(notification.id)}
+          className={`${getNotificationStyle(notification.type)} text-white p-4 rounded-lg shadow-lg border-l-4 animate-fade-in transition transform hover:scale-[1.02]`}
         >
           <div className="flex items-start justify-between">
             <div className="flex items-center space-x-2">

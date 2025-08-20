@@ -20,7 +20,11 @@ import NotificationSystem, { Notification } from '@/app/components/NotificationS
 // Dynamic import to avoid SSR issues with Leaflet
 const MapComponent = dynamic(() => import('@/app/components/MapComponent'), {
   ssr: false,
-  loading: () => <div className="w-full h-96 bg-gray-200 animate-pulse rounded-lg flex items-center justify-center">Loading Map...</div>
+  loading: () => (
+    <div className="w-full h-96 bg-gray-200 animate-pulse rounded-lg flex items-center justify-center">
+      Loading Map...
+    </div>
+  )
 });
 
 const BusSimulation: React.FC = () => {
@@ -28,7 +32,7 @@ const BusSimulation: React.FC = () => {
   const [bus, setBus] = useState<Bus>({
     id: 'TMB001',
     currentPosition: INITIAL_BUS_POSITION,
-    passengers: 15, // Fixed initial value
+    passengers: 15,
     capacity: 30,
     speed: 25,
     currentStopIndex: 0,
@@ -40,12 +44,10 @@ const BusSimulation: React.FC = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
 
-  // Handle hydration
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
+  // Hydration fix
+  useEffect(() => setIsHydrated(true), []);
 
-  // Initialize bus position and next stops
+  // Init bus & next stops
   useEffect(() => {
     const nearestStopIndex = findNearestStopIndex(bus.currentPosition, busStops);
     const nextStops = determineNextStops(busStops, nearestStopIndex);
@@ -56,7 +58,6 @@ const BusSimulation: React.FC = () => {
       nextStops
     }));
 
-    // Generate route coordinates
     const route: [number, number][] = [bus.currentPosition];
     nextStops.slice(0, 3).forEach(stopIndex => {
       const stop = busStops[stopIndex];
@@ -65,26 +66,24 @@ const BusSimulation: React.FC = () => {
     setRouteCoordinates(route);
   }, []);
 
-  // Simulation logic
+  // Simulation
   useEffect(() => {
     if (!isSimulationRunning || !isHydrated) return;
 
     const simulationInterval = setInterval(() => {
       setBus(prevBus => {
         const nextBus = { ...prevBus };
-        
-        // If bus is at a stop and there are passengers, pick them up
         const currentStop = busStops[nextBus.currentStopIndex];
+
+        // Picking up passengers
         if (currentStop && nextBus.nextStops.includes(nextBus.currentStopIndex)) {
-          // Simulate picking up passengers
           const passengersToPickUp = Math.min(
             currentStop.passengers, 
             nextBus.capacity - nextBus.passengers
           );
           
           nextBus.passengers += passengersToPickUp;
-          
-          // Add notification for passenger pickup
+
           if (passengersToPickUp > 0) {
             addNotification(
               `Bus mengambil ${passengersToPickUp} penumpang di ${currentStop.name}`,
@@ -92,7 +91,6 @@ const BusSimulation: React.FC = () => {
             );
           }
           
-          // Update bus stop passengers
           setBusStops(prevStops => 
             prevStops.map((stop, index) => 
               index === nextBus.currentStopIndex 
@@ -102,20 +100,18 @@ const BusSimulation: React.FC = () => {
           );
           
           nextBus.isMoving = false;
-          
-          // Remove current stop from next stops
           nextBus.nextStops = nextBus.nextStops.filter(
             stopIndex => stopIndex !== nextBus.currentStopIndex
           );
           
           setTimeout(() => {
             setBus(bus => ({ ...bus, isMoving: true }));
-          }, 2000); // Stop for 2 seconds
+          }, 2000);
           
           return nextBus;
         }
 
-        // Move bus towards next stop
+        // Move bus
         if (nextBus.isMoving && nextBus.currentStopIndex < busStops.length - 1) {
           const targetStopIndex = nextBus.currentStopIndex + 1;
           const targetStop = busStops[targetStopIndex];
@@ -126,21 +122,14 @@ const BusSimulation: React.FC = () => {
             targetPosition[0], targetPosition[1]
           );
           
-          if (distance < 0.1) { // Reached target stop
+          if (distance < 0.1) {
             nextBus.currentStopIndex = targetStopIndex;
             nextBus.currentPosition = targetPosition;
+            addNotification(`Bus tiba di ${targetStop.name}`, 'info');
             
-            // Add notification for reaching stop
-            addNotification(
-              `Bus tiba di ${targetStop.name}`,
-              'info'
-            );
-            
-            // Determine new next stops
             const newNextStops = determineNextStops(busStops, nextBus.currentStopIndex);
             nextBus.nextStops = newNextStops;
             
-            // Update route
             const newRoute: [number, number][] = [nextBus.currentPosition];
             newNextStops.slice(0, 3).forEach(stopIndex => {
               const stop = busStops[stopIndex];
@@ -148,20 +137,10 @@ const BusSimulation: React.FC = () => {
             });
             setRouteCoordinates(newRoute);
             
-            // Some passengers get off
             const passengersGettingOff = Math.max(0, nextBus.passengers - Math.floor(Math.random() * 5));
-            const passengersLeft = nextBus.passengers - passengersGettingOff;
-            nextBus.passengers = passengersLeft;
-            
-            if (passengersGettingOff > 0) {
-              addNotification(
-                `${passengersGettingOff} penumpang turun di ${targetStop.name}`,
-                'info'
-              );
-            }
+            nextBus.passengers = passengersGettingOff;
           } else {
-            // Move towards target
-            const moveSpeed = 0.0001; // Adjust for smoother movement
+            const moveSpeed = 0.0001;
             nextBus.currentPosition = interpolatePosition(
               nextBus.currentPosition,
               targetPosition,
@@ -173,7 +152,7 @@ const BusSimulation: React.FC = () => {
         return nextBus;
       });
 
-      // Randomly update passenger counts at stops
+      // Update halte
       setBusStops(prevStops => 
         prevStops.map(stop => ({
           ...stop,
@@ -181,15 +160,13 @@ const BusSimulation: React.FC = () => {
         }))
       );
 
-    }, 1000); // Update every second
+    }, 1000);
 
     return () => clearInterval(simulationInterval);
   }, [isSimulationRunning, busStops, isHydrated]);
 
-  const toggleSimulation = () => {
-    setIsSimulationRunning(!isSimulationRunning);
-  };
-
+  // Controls
+  const toggleSimulation = () => setIsSimulationRunning(!isSimulationRunning);
   const resetSimulation = () => {
     const newPassengerCounts = generateRandomPassengerCounts(BUS_STOPS.length);
     setBusStops(BUS_STOPS.map((stop, index) => ({ 
@@ -208,14 +185,12 @@ const BusSimulation: React.FC = () => {
     });
     setIsSimulationRunning(true);
   };
-
   const handleSpeedChange = (newSpeed: number) => {
     setBus(prev => ({ ...prev, speed: newSpeed }));
   };
 
   const averagePassengers = busStops.reduce((sum, stop) => sum + stop.passengers, 0) / busStops.length;
 
-  // Show loading state during hydration
   if (!isHydrated) {
     return (
       <div className="container mx-auto px-4 py-6">
@@ -230,6 +205,7 @@ const BusSimulation: React.FC = () => {
     );
   }
 
+  // Notifications
   const addNotification = (message: string, type: Notification['type'] = 'info') => {
     const newNotification: Notification = {
       id: Date.now().toString(),
@@ -239,7 +215,6 @@ const BusSimulation: React.FC = () => {
     };
     setNotifications(prev => [...prev, newNotification]);
   };
-
   const removeNotification = (id: string) => {
     setNotifications(prev => prev.filter(notification => notification.id !== id));
   };
@@ -260,26 +235,33 @@ const BusSimulation: React.FC = () => {
         </p>
       </div>
 
-      <ControlPanel 
-        isRunning={isSimulationRunning}
-        onToggleSimulation={toggleSimulation}
-        onResetSimulation={resetSimulation}
-        onSpeedChange={handleSpeedChange}
-        currentSpeed={bus.speed}
-      />
+      {/* Control Panel with hover */}
+      <div className="transition duration-300 hover:shadow-2xl hover:scale-[1.01] rounded-2xl">
+        <ControlPanel 
+          isRunning={isSimulationRunning}
+          onToggleSimulation={toggleSimulation}
+          onResetSimulation={resetSimulation}
+          onSpeedChange={handleSpeedChange}
+          currentSpeed={bus.speed}
+        />
+      </div>
 
-      <StatsPanel 
-        bus={bus}
-        busStops={busStops}
-        totalStops={busStops.length}
-        averagePassengers={averagePassengers}
-      />
+      {/* Stats Panel with hover */}
+      <div className="mt-4 transition duration-300 hover:shadow-2xl hover:scale-[1.01] rounded-2xl">
+        <StatsPanel 
+          bus={bus}
+          busStops={busStops}
+          totalStops={busStops.length}
+          averagePassengers={averagePassengers}
+        />
+      </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mt-6">
         <div className="xl:col-span-2 space-y-6">
           <BusInfoPanel bus={bus} busStops={busStops} />
           
-          <div className="bg-white rounded-lg shadow-lg p-6">
+          {/* Map with hover */}
+          <div className="bg-white rounded-2xl shadow-lg p-6 transition duration-300 hover:shadow-2xl hover:scale-[1.01]">
             <h2 className="text-2xl font-bold text-gray-800 mb-4">🗺️ Peta Rute Real-time</h2>
             <div className="h-96 w-full">
               <MapComponent 
@@ -291,7 +273,8 @@ const BusSimulation: React.FC = () => {
           </div>
         </div>
 
-        <div className="xl:col-span-1">
+        {/* Bus Stop List with hover */}
+        <div className="xl:col-span-1 transition duration-300 hover:shadow-2xl hover:scale-[1.01] rounded-2xl">
           <BusStopList 
             busStops={busStops} 
             currentStopIndex={bus.currentStopIndex}
