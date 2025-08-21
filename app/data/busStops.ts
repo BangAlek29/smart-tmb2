@@ -1,10 +1,13 @@
 import { BusStop } from '@/app/types';
 
 // Fixed passenger counts to avoid hydration mismatch
+// Panjang array = 87 (sesuai jumlah halte)
 const INITIAL_PASSENGER_COUNTS = [
   12, 8, 15, 3, 7, 18, 9, 6, 11, 14, 5, 16, 2, 19, 13, 8, 4, 10, 
   17, 7, 20, 1, 9, 22, 6, 13, 8, 11, 15, 4, 18, 7, 12, 5, 9, 16, 
-  3, 21, 8, 14, 6, 10, 17, 2, 11, 19
+  3, 21, 8, 14, 6, 10, 17, 2, 11, 19, 7, 15, 9, 13, 8, 12, 5, 14, 
+  10, 6, 18, 4, 7, 11, 9, 15, 3, 20, 12, 8, 16, 5, 13, 7, 11, 17, 
+  6, 9, 14, 8, 10, 12, 19, 15, 7, 11, 5, 18, 9, 13, 20
 ];
 
 export const BUS_STOPS: BusStop[] = [
@@ -54,7 +57,49 @@ export const BUS_STOPS: BusStop[] = [
   { id: 44, name: "Universitas Bhakti Kencana", coordinates: [107.7099232, -6.9359622], passengers: INITIAL_PASSENGER_COUNTS[43], isActive: true },
   { id: 45, name: "Bumi Panyileukan", coordinates: [107.712191, -6.935784], passengers: INITIAL_PASSENGER_COUNTS[44], isActive: true },
   { id: 46, name: "Bunderan Cibiru", coordinates: [107.7175654, -6.9354245], passengers: INITIAL_PASSENGER_COUNTS[45], isActive: true },
+  { id: 47, name: "Sebrang Bumi Panyileukan", coordinates: [107.7116403, -6.9354487], passengers: INITIAL_PASSENGER_COUNTS[46], isActive: true },
+  { id: 48, name: "Sebrang Universitas Bhakti Kencana", coordinates: [107.7099599, -6.935649], passengers: INITIAL_PASSENGER_COUNTS[47], isActive: true },
+  { id: 49, name: "CIMINCRANG 1", coordinates: [107.7067471, -6.9358501], passengers: INITIAL_PASSENGER_COUNTS[48], isActive: true },
+  { id: 50, name: "Polda Jabar 1", coordinates: [107.7039091, -6.9360191], passengers: INITIAL_PASSENGER_COUNTS[49], isActive: true },
+  { id: 51, name: "Pasar Induk Gedebage", coordinates: [107.697334, -6.93649], passengers: INITIAL_PASSENGER_COUNTS[50], isActive: true },
+  { id: 52, name: "Simpang Gedebage Soekarno Hatta 1", coordinates: [107.6936312, -6.9368546], passengers: INITIAL_PASSENGER_COUNTS[51], isActive: true },
+  { id: 53, name: "Damri Bandung", coordinates: [107.6856514, -6.9373691], passengers: INITIAL_PASSENGER_COUNTS[52], isActive: true },
+  { id: 54, name: "Seberang SMKN 6 Kota Bandung", coordinates: [107.6795633, -6.9378293], passengers: INITIAL_PASSENGER_COUNTS[53], isActive: true },
+  { id: 55, name: "Cisaranten Kulon", coordinates: [107.677623, -6.937949], passengers: INITIAL_PASSENGER_COUNTS[54], isActive: true },
+  { id: 56, name: "Gading Regency", coordinates: [107.6715503, -6.938347], passengers: INITIAL_PASSENGER_COUNTS[55], isActive: true },
+  { id: 57, name: "Seberang RS AL-Islam", coordinates: [107.6693857, -6.9385475], passengers: INITIAL_PASSENGER_COUNTS[56], isActive: true },
+  { id: 58, name: "Seberang Metro", coordinates: [107.6672975, -6.9386942], passengers: INITIAL_PASSENGER_COUNTS[57], isActive: true },
+  { id: 59, name: "Kawaluuyan", coordinates: [107.6635357, -6.9389781], passengers: INITIAL_PASSENGER_COUNTS[58], isActive: true },
+  { id: 60, name: "Seberang SMKN 7 Kota Bandung", coordinates: [107.6601299, -6.9395536], passengers: INITIAL_PASSENGER_COUNTS[59], isActive: true },
+  { id: 61, name: "Seberang MIM Pintu Barat", coordinates: [107.6582196, -6.9400418], passengers: INITIAL_PASSENGER_COUNTS[60], isActive: true },
+  { id: 62, name: "SMKN 9 Kota Bandung", coordinates: [107.656847, -6.94049], passengers: INITIAL_PASSENGER_COUNTS[61], isActive: true },
+  { id: 63, name: "Jembatan Cidurian 1", coordinates: [107.6527549, -6.941779], passengers: INITIAL_PASSENGER_COUNTS[62], isActive: true },
+  { id: 64, name: "UNIBI", coordinates: [107.6505105, -6.9425057], passengers: INITIAL_PASSENGER_COUNTS[63], isActive: true },
+  { id: 65, name: "Jalan Mandala", coordinates: [107.6462745, -6.9438235], passengers: INITIAL_PASSENGER_COUNTS[64], isActive: true },
+  { id: 66, name: "STT Mandala", coordinates: [107.6438151, -6.944672], passengers: INITIAL_PASSENGER_COUNTS[65], isActive: true },
+  { id: 67, name: "Simpang Samsat Soekarno Hatta 1", coordinates: [107.6426537, -6.9449778], passengers: INITIAL_PASSENGER_COUNTS[66], isActive: true },
+  { id: 68, name: "Sekelimus", coordinates: [107.6383904, -6.946426], passengers: INITIAL_PASSENGER_COUNTS[67], isActive: true },
+  { id: 69, name: "Simpang Buah batu Soetta 1", coordinates: [107.6346493, -6.9475539], passengers: INITIAL_PASSENGER_COUNTS[68], isActive: true },
+  { id: 70, name: "LPKIA 1", coordinates: [107.6246646, -6.9493871], passengers: INITIAL_PASSENGER_COUNTS[69], isActive: true },
+  { id: 71, name: "PASIRLUYU SELATAN SUKA ATI 1", coordinates: [107.6219511, -6.9491376], passengers: INITIAL_PASSENGER_COUNTS[70], isActive: true },
+  { id: 72, name: "PT LEN Industri 1", coordinates: [107.6187377, -6.9489053], passengers: INITIAL_PASSENGER_COUNTS[71], isActive: true },
+  { id: 73, name: "Pln UP3 Bandung Sriwijaya 1", coordinates: [107.6121894, -6.9484487], passengers: INITIAL_PASSENGER_COUNTS[72], isActive: true },
+  { id: 74, name: "Simpang Mohamad Toha Soekarno Hatta 1", coordinates: [107.610152, -6.9483417], passengers: INITIAL_PASSENGER_COUNTS[73], isActive: true },
+  { id: 75, name: "Karasak Mohamad Toha 1", coordinates: [107.6072226, -6.9480897], passengers: INITIAL_PASSENGER_COUNTS[74], isActive: true },
+  { id: 76, name: "Cibaduyut", coordinates: [107.593634, -6.957305], passengers: INITIAL_PASSENGER_COUNTS[75], isActive: true },
+  { id: 77, name: "Gg. Sukamanah", coordinates: [107.591248, -6.956536], passengers: INITIAL_PASSENGER_COUNTS[76], isActive: true },
+  { id: 78, name: "Simpang Cibaduyut Hilir", coordinates: [107.588728, -6.954873], passengers: INITIAL_PASSENGER_COUNTS[77], isActive: true },
+  { id: 79, name: "Cibaduyut Lama", coordinates: [107.587266, -6.953799], passengers: INITIAL_PASSENGER_COUNTS[78], isActive: true },
+  { id: 80, name: "Kopo Sayati", coordinates: [107.583994, -6.950655], passengers: INITIAL_PASSENGER_COUNTS[79], isActive: true },
+  { id: 81, name: "Astanaanyar", coordinates: [107.602535, -6.925989], passengers: INITIAL_PASSENGER_COUNTS[80], isActive: true },
+  { id: 82, name: "Kebon Kalapa", coordinates: [107.606456, -6.922189], passengers: INITIAL_PASSENGER_COUNTS[81], isActive: true },
+  { id: 83, name: "Pasar Baru", coordinates: [107.608778, -6.917928], passengers: INITIAL_PASSENGER_COUNTS[82], isActive: true },
+  { id: 84, name: "Alun-alun Bandung", coordinates: [107.609810, -6.921591], passengers: INITIAL_PASSENGER_COUNTS[83], isActive: true },
+  { id: 85, name: "Balong Gede", coordinates: [107.606014, -6.924500], passengers: INITIAL_PASSENGER_COUNTS[84], isActive: true },
+  { id: 86, name: "Otista", coordinates: [107.614509, -6.917383], passengers: INITIAL_PASSENGER_COUNTS[85], isActive: true },
+  { id: 87, name: "Elang Cibeureum", coordinates: [107.5753669, -6.9140464], passengers: INITIAL_PASSENGER_COUNTS[86], isActive: true },
 ];
+
 
 export const MAPBOX_ACCESS_TOKEN = "pk.eyJ1IjoibXVoYW1tYWQyMzQyNyIsImEiOiJjbWRrMmhvM2IwdjVkMmtxMTlrN3BuMTRiIn0.kCI8lukNh3S_qy3ncZd-Cw";
 
